@@ -221,6 +221,8 @@ void TestRules() {
 	CHECK_EQ(Fixture().Run("%.o %.p: %.c"), std::string("1:E202"));
 	CHECK_EQ(Fixture().Run("foo.o: %.c"), std::string("1:E201"));
 	CHECK_EQ(Fixture().Run("all: later\nlater:\n\techo"), std::string(""));  // 뒤에 정의된 타깃도 인정
+	// 변수로 확장되는 타깃이 아래쪽 static pattern rule에서 정의되는 경우도 인정
+	CHECK_EQ(Fixture({ "a.c", "b.c" }).Run("OBJS = a.o b.o\nall: $(OBJS)\n$(OBJS): %.o: %.c"), std::string(""));
 	CHECK_EQ(Fixture().Run("a$$b: \nc=d: x"), std::string("1:E102"));
 }
 

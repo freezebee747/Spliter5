@@ -38,11 +38,20 @@ private:
 	std::vector<std::string> ExpandWords(const std::string& text);
 	void CheckTargets(const std::vector<std::string>& targets, unsigned line);
 	void CheckPrerequisites(const std::vector<std::string>& prerequisites, unsigned line);
+	void VerifyPendingPrerequisites();
 	bool IsKnownPrerequisite(const std::string& prerequisite) const;
+
+	// prerequisite는 확장만 해 두고, 파일 전체를 본 뒤에 존재 여부를 확인한다.
+	// 그래야 아래쪽에서 정의되는 타깃(전방 참조)을 오류로 잡지 않는다.
+	struct PendingPrerequisite {
+		std::string name;
+		unsigned line;
+	};
 
 	MakefileContext& context_;
 	ErrorCollector& errors_;
 	VariableExpander expander_;
 	const DirectiveRegistry& directives_;
 	IncludeHandler include_;
+	std::vector<PendingPrerequisite> pending_prerequisites_;
 };

@@ -19,6 +19,7 @@ void SyntaxChecker::Check(const NodeList& nodes) {
 	for (const auto& node : nodes) {
 		node->Accept(*this);
 	}
+	VerifyPendingPrerequisites();
 }
 
 void SyntaxChecker::Visit(const Directive& node) {
@@ -178,10 +179,17 @@ void SyntaxChecker::CheckTargets(const std::vector<std::string>& targets, unsign
 void SyntaxChecker::CheckPrerequisites(const std::vector<std::string>& prerequisites, unsigned line) {
 	for (const auto& prerequisite : prerequisites) {
 		if (prerequisite.find('$') != std::string::npos) continue;  // 자동 변수 등은 실행 시점에 정해짐
-		if (!IsKnownPrerequisite(prerequisite)) {
-			errors_.Add("E151", line, Severity::Error);
+		pending_prerequisites_.push_back({ prerequisite, line });
+	}
+}
+
+void SyntaxChecker::VerifyPendingPrerequisites() {
+	for (const auto& pending : pending_prerequisites_) {
+		if (!IsKnownPrerequisite(pending.name)) {
+			errors_.Add("E151", pending.line, Severity::Error);
 		}
 	}
+	pending_prerequisites_.clear();
 }
 
 bool SyntaxChecker::IsKnownPrerequisite(const std::string& prerequisite) const {
